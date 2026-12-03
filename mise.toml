@@ -1,6 +1,6 @@
 [tools]
-go = "1.27.1"
-gh = "2.101.0"
+go = "1.27.4"
+gh = "2.106.0"
 
 [env]
 _.path = "tools/dev"
