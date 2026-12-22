@@ -280,6 +280,18 @@ skillctrl list   # skill 名から root 名への "roots" も返す
 
 既存の skill は今の場所に残り、`--root` はまだ無い skill にだけ効きます。skill を別の root へ移すときは、Git で dir を動かし、`.claude/skills/<name>` の link があれば新しい dir へ張り直します。tree が同じなので受理 hash は変わりません。
 
+`add`・`merge`・`update`・`remove` は、Claude Code が skill を見つけられるように全 skill の link を `.claude/skills/` に張り直します。skill を plugin として Claude Code に配る repo ではこの link は要りません。`claudeLinks` を `false` にすると、skillctrl は `.claude/skills/` を読み書きしません。
+
+```json
+{
+  "version": 1,
+  "skillRoots": { "core": "plugins/core/skills" },
+  "claudeLinks": false
+}
+```
+
+省略時は `true` です。`false` にしても既にある link は残るので、Git で消します。
+
 ## 安全の根拠
 
 意図の再適応は、外部からの入力に対してモデルがコードを書き換える処理です。

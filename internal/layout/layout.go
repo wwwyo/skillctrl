@@ -5,7 +5,8 @@
 // named skill roots in .agents/skillctrl/config.json, for example one root per
 // plugin. Skill names stay unique across all roots, so registrations, intents
 // and accepted hashes keep using the bare skill name and existing locks remain
-// valid.
+// valid. Because plugins already expose their skills to Claude Code, the same
+// file can turn off the .claude/skills links.
 package layout
 
 import (
@@ -39,20 +40,25 @@ type Root struct {
 	Path string `json:"path"`
 }
 
-// Layout lists the skill roots of one repository in a stable order.
+// Layout is where one repository keeps its skills and how it exposes them.
 type Layout struct {
+	// Roots are in a stable order.
 	Roots []Root
+	// LinkClaude reports whether imports maintain the links in ClaudeLinks.
+	LinkClaude bool
 }
 
 // Default is the layout of a repository without configuration.
-func Default() Layout { return Layout{Roots: []Root{{Path: DefaultRoot}}} }
+func Default() Layout { return Layout{Roots: []Root{{Path: DefaultRoot}}, LinkClaude: true} }
 
 type config struct {
 	Version    int               `json:"version"`
 	SkillRoots map[string]string `json:"skillRoots"`
+	// ClaudeLinks is a pointer so that an absent key keeps the default, true.
+	ClaudeLinks *bool `json:"claudeLinks"`
 }
 
-// Load reads the repository's skill roots from its working copy.
+// Load reads the repository's layout from its working copy.
 func Load(repo string) (Layout, error) {
 	data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(Config)))
 	if os.IsNotExist(err) {
@@ -68,7 +74,7 @@ func Load(repo string) (Layout, error) {
 func Parse(data []byte) (Layout, error) {
 	var value config
 	if err := json.Unmarshal(data, &value); err != nil || value.Version != Version || len(value.SkillRoots) == 0 {
-		return Layout{}, fmt.Errorf("unsupported %s; expected version %d with at least one skillRoots entry", Config, Version)
+		return Layout{}, fmt.Errorf("unsupported %s; expected version %d with at least one skillRoots entry and, if present, a boolean claudeLinks", Config, Version)
 	}
 	roots := make([]Root, 0, len(value.SkillRoots))
 	for name, raw := range value.SkillRoots {
@@ -96,7 +102,7 @@ func Parse(data []byte) (Layout, error) {
 			}
 		}
 	}
-	return Layout{Roots: roots}, nil
+	return Layout{Roots: roots, LinkClaude: value.ClaudeLinks == nil || *value.ClaudeLinks}, nil
 }
 
 // Configured reports whether the repository declares its own roots.

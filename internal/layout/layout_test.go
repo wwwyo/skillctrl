@@ -14,7 +14,7 @@ func TestLoadDefaultsWithoutConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if value.Configured() || len(value.Roots) != 1 || value.Roots[0].Path != layout.DefaultRoot {
+	if value.Configured() || len(value.Roots) != 1 || value.Roots[0].Path != layout.DefaultRoot || !value.LinkClaude {
 		t.Fatalf("default layout: %+v", value)
 	}
 	root, err := value.Root("")
@@ -36,6 +36,22 @@ func TestParseOrdersRootsByName(t *testing.T) {
 	}
 	if root, err := value.Root("local"); err != nil || root.Path != "plugins/local/skills" {
 		t.Fatalf("named root: %+v %v", root, err)
+	}
+}
+
+func TestParseReadsClaudeLinks(t *testing.T) {
+	for document, want := range map[string]bool{
+		`{"version":1,"skillRoots":{"core":"a"}}`:                     true,
+		`{"version":1,"skillRoots":{"core":"a"},"claudeLinks":true}`:  true,
+		`{"version":1,"skillRoots":{"core":"a"},"claudeLinks":false}`: false,
+	} {
+		value, err := layout.Parse([]byte(document))
+		if err != nil || value.LinkClaude != want {
+			t.Errorf("%s: links %t, want %t: %v", document, value.LinkClaude, want, err)
+		}
+	}
+	if _, err := layout.Parse([]byte(`{"version":1,"skillRoots":{"core":"a"},"claudeLinks":"no"}`)); err == nil {
+		t.Error("accepted a claudeLinks value that is not a boolean")
 	}
 }
 

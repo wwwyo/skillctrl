@@ -327,6 +327,22 @@ not exist yet. To move a skill between roots, move its directory with Git and
 point its `.claude/skills/<name>` link, if any, at the new directory; its
 accepted hash does not change because the tree is the same.
 
+`add`, `merge`, `update`, and `remove` also relink every skill into
+`.claude/skills/`, where Claude Code finds them. A repository that ships its
+skills to Claude Code as plugins does not need those links. Set `claudeLinks` to
+`false` there, and skillctrl neither reads nor writes `.claude/skills/`:
+
+```json
+{
+  "version": 1,
+  "skillRoots": { "core": "plugins/core/skills" },
+  "claudeLinks": false
+}
+```
+
+The default is `true`. Turning it off leaves existing links in place; delete
+them with Git.
+
 ## What it will and will not do
 
 - **Originals are prepared in isolation.** The selected adapter runs outside

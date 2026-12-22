@@ -285,8 +285,9 @@ func sameFingerprint(a, b map[string][2]any) bool {
 }
 
 // Import copies isolated importer results into the caller's worktree and
-// reconciles the relative Claude links. Any real directory occupying a Claude
-// link path is refused rather than replaced.
+// reconciles the relative Claude links, unless the repository turns them off in
+// layout.Config. Any real directory occupying a Claude link path is refused
+// rather than replaced.
 func Import(repo, target, upstreamLock string) error {
 	return ImportInto(repo, target, upstreamLock, "")
 }
@@ -405,13 +406,15 @@ func ImportInto(repo, target, upstreamLock, rootName string) error {
 		intentRemovals = append(intentRemovals, path)
 	}
 	claude := filepath.Join(repo, filepath.FromSlash(ClaudeDir))
-	if err := os.MkdirAll(claude, 0o755); err != nil {
-		return err
-	}
-	for _, name := range ordered {
-		link := filepath.Join(claude, name)
-		if info, err := os.Lstat(link); err == nil && info.Mode()&os.ModeSymlink == 0 {
-			return fmt.Errorf("Claude skill path is not a symlink: %s", name)
+	if configured.LinkClaude {
+		if err := os.MkdirAll(claude, 0o755); err != nil {
+			return err
+		}
+		for _, name := range ordered {
+			link := filepath.Join(claude, name)
+			if info, err := os.Lstat(link); err == nil && info.Mode()&os.ModeSymlink == 0 {
+				return fmt.Errorf("Claude skill path is not a symlink: %s", name)
+			}
 		}
 	}
 	for _, name := range ordered {
@@ -428,6 +431,9 @@ func ImportInto(repo, target, upstreamLock, rootName string) error {
 					return err
 				}
 			}
+		}
+		if !configured.LinkClaude {
+			continue
 		}
 		link := filepath.Join(claude, name)
 		expected := filepath.Join("..", "..", filepath.FromSlash(dirOf(name)))
