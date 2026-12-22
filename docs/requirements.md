@@ -74,6 +74,7 @@ User request (2026-11-28): a repository distributing skills as several plugins m
 - Read optional `.agents/skillctrl/config.json` (`{"version":1,"skillRoots":{"<name>":"<path>"}}`). Without it the only root is `.agents/skills` and behavior is unchanged. Reject unknown versions, empty maps, malformed names, absolute, unclean, escaping, `.git`, and overlapping paths.
 - Keep skill names unique across roots; refuse a name present in two roots in every command that reads skills. Registrations, intents, accepted hashes, and Claude links stay keyed by bare name, so existing locks remain valid and moving a skill between roots keeps its hash.
 - add and merge take `--root NAME` for skills that do not exist yet; it is required when several roots exist and a new skill is imported, and rejected without configuration. Existing skills are updated, removed, recorded, and checked in their current root. Claude links point to the skill's actual root. Destination ignore rules are checked against the current root, or every root for a new skill.
+- Read an optional boolean `claudeLinks` from the same file. It defaults to true. When it is false, no command reads or writes `.claude/skills`, because the repository exposes its skills to Claude Code as plugins and links would load each skill twice. Existing links are left for the user to delete.
 
 ## Named imports
 

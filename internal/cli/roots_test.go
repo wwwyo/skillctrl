@@ -108,6 +108,36 @@ func TestConfiguredSkillRoots(t *testing.T) {
 	})
 }
 
+func TestClaudeLinksTurnedOff(t *testing.T) {
+	h := newHarness(t)
+	useRoots(t, h)
+	h.write(".agents/skillctrl/config.json", `{"version":1,"skillRoots":{"core":"plugins/core/skills","local":"plugins/local/skills"},"claudeLinks":false}`+"\n")
+	h.commitAll()
+	h.run(0, "add", "--root", "local", "fixture/source:new-skill")
+	if _, err := os.Stat(filepath.Join(h.root, "plugins/local/skills/new-skill/SKILL.md")); err != nil {
+		t.Fatalf("add did not import the skill: %v", err)
+	}
+	h.git("add", "--", "plugins")
+	h.commitAll()
+	h.run(0, "merge", "--root", "core", "--name", "combined", "fixture/source:new-skill", "fixture/source:manual")
+	h.git("add", "--", "plugins")
+	h.commitAll()
+	h.publishSecondVersion(t)
+	h.run(0, "update", "manual")
+	if _, err := os.Stat(filepath.Join(h.root, "plugins/core/skills/manual/run.sh")); err != nil {
+		t.Fatalf("update did not land: %v", err)
+	}
+	h.git("add", "--", "plugins")
+	h.commitAll()
+	h.run(0, "remove", "new-skill")
+	if _, err := os.Stat(filepath.Join(h.root, "plugins/local/skills/new-skill")); !os.IsNotExist(err) {
+		t.Fatal("remove left the skill in place")
+	}
+	if _, err := os.Lstat(filepath.Join(h.root, ".claude")); !os.IsNotExist(err) {
+		t.Fatalf("an import wrote to .claude: %v", err)
+	}
+}
+
 func TestSkillRootsRefuseDuplicateNames(t *testing.T) {
 	h := newHarness(t)
 	useRoots(t, h)
