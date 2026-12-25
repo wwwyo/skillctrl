@@ -1,6 +1,6 @@
 # Releasing skillctrl
 
-Release only a tested commit on `main`. CI tests on Linux and macOS, checks formatting and vet, cross-builds macOS/Linux amd64/arm64 archives, and runs the host archive's version and check help commands.
+Release only a tested commit on `main`. CI tests on Linux, checks formatting and vet, cross-builds macOS/Linux amd64/arm64 archives, and runs the Linux archive's version and check help commands. The macOS archives are built but never run in CI.
 
 1. Merge the reviewed implementation PR and confirm CI passes on `main`.
 2. Tag that commit with a stable semantic version and push the tag:
