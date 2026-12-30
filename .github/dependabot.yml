@@ -12,6 +12,3 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    ignore:
-      # Pullfrog owns this workflow and distributes its updates separately.
-      - dependency-name: "pullfrog/pullfrog"
