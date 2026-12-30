@@ -34,9 +34,7 @@ Code explains how; tests specify observable behavior; commit messages explain wh
 
 ## Agent integrations
 
-Pullfrog's repository configuration is recorded in `.github/pullfrog.config.sh`. The workflow is managed by Pullfrog; keep it unchanged. Initial reviews run automatically; re-reviews of subsequent commits are disabled. Request additional reviews with `@pullfrog` when needed. Repository instructions override the organization's Japanese output default with English and retain the P0–P3 severity labels.
-
-Dependabot checks Go modules and GitHub Actions weekly with a seven-day cooldown in `.github/dependabot.yml`. Pullfrog's managed action is excluded from those version updates.
+Dependabot checks Go modules and GitHub Actions weekly with a seven-day cooldown in `.github/dependabot.yml`.
 
 Langfuse session tracing is a personal opt-in in ignored local files: `.claude/settings.local.json`, `.codex/langfuse.json`, `.pi/settings.json` (with `.pi/npm/`), and `mise.local.toml` for Devin. Never commit tracing credentials or personal opt-in files. The optional Orca setup script copies these files from the main checkout when the user's dotfiles helper is available; set `SKILLCTRL_WORKTREE_SETUP_HELPER` to use another helper. Start Codex at the repository root so it finds the local tracing configuration.
 
